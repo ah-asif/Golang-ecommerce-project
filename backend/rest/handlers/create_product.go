@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"ecommerce/database"
-	"ecommerce/nextID"
 	"ecommerce/util"
 	"encoding/json"
 	"fmt"
@@ -15,14 +14,12 @@ func CreateProduct(w http.ResponseWriter, r *http.Request) {
 	err := decoder.Decode(&newProduct)
 	if err != nil {
 		fmt.Println(err)
-		http.Error(w, "Please give me valid json", 400)
+		util.SendError(w, http.StatusBadRequest, "Please give me valid json")
 		return
 	}
 
-	newProduct.ID = nextID.GetNextID()
+	newProduct = database.StoreProduct(newProduct)
 
-	database.ProductList = append(database.ProductList, newProduct)
-
-	util.SendData(w, newProduct, 201)
+	util.SendData(w, newProduct, http.StatusCreated)
 
 }
