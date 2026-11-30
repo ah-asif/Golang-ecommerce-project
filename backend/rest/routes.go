@@ -1,18 +1,12 @@
-package cmd
+package rest
 
 import (
-	"ecommerce/handlers"
-	"ecommerce/middleware"
+	"ecommerce/rest/handlers"
+	middleware "ecommerce/rest/middlewares"
 	"net/http"
 )
 
 func initRoutes(mux *http.ServeMux, manager *middleware.Manager) {
-	mux.Handle(
-		"GET /route",
-		manager.With(
-			http.HandlerFunc(handlers.Test),
-		),
-	)
 
 	mux.Handle(
 		"GET /products",
@@ -31,7 +25,22 @@ func initRoutes(mux *http.ServeMux, manager *middleware.Manager) {
 	mux.Handle(
 		"GET /products/{productID}",
 		manager.With(
-			http.HandlerFunc(handlers.GetProductByID),
+			http.HandlerFunc(handlers.GetProduct),
 		),
 	)
+
+	mux.Handle(
+		"PUT /products/{productID}",
+		manager.With(
+			http.HandlerFunc(handlers.UpdateProduct),
+		),
+	)
+
+	mux.Handle(
+		"DELETE /products/{productID}",
+		manager.With(
+			http.HandlerFunc(handlers.DeleteProduct),
+		),
+	)
+
 }
