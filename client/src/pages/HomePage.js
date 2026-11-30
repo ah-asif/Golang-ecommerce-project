@@ -69,7 +69,7 @@ function HomePage() {
   const handleSave = async (productData) => {
     try {
       if (editingProduct) {
-        await updateProduct(editingProduct._id, productData);
+        await updateProduct(editingProduct.id, productData);
         setEditingProduct(null);
       } else {
         await createProduct(productData);
