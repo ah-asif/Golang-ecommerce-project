@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"ecommerce/config"
 	"ecommerce/database"
 	"ecommerce/util"
 	"encoding/json"
@@ -38,5 +39,18 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	util.SendData(w, loginUser, http.StatusOK)
+	cnf := config.GetConfig()
+
+	jwtAccessToken, err := util.CreateJWT(cnf.JWTSecretKey, util.Payload{
+		Subject:  loginUser.ID,
+		Username: loginUser.Username,
+		Email:    loginUser.Email,
+	})
+
+	if err != nil {
+		util.SendError(w, http.StatusInternalServerError, "Error creating JWT")
+		return
+	}
+
+	util.SendData(w, jwtAccessToken, http.StatusOK)
 }
