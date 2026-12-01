@@ -11,9 +11,10 @@ import (
 var configurations Config
 
 type Config struct {
-	Version     string
-	ServiceName string
-	HttpPort    int
+	Version      string
+	ServiceName  string
+	HttpPort     int
+	JWTSecretKey string
 }
 
 func loadConfig() {
@@ -47,10 +48,17 @@ func loadConfig() {
 		os.Exit(1)
 	}
 
+	jwtSecretKey := os.Getenv("JWT_SECRET_KEY")
+	if jwtSecretKey == "" {
+		log.Println("JWT secret key is required")
+		os.Exit(1)
+	}
+
 	configurations = Config{
-		Version:     version,
-		ServiceName: serviceName,
-		HttpPort:    int(httpPortInt),
+		Version:      version,
+		ServiceName:  serviceName,
+		HttpPort:     int(httpPortInt),
+		JWTSecretKey: jwtSecretKey,
 	}
 
 }
