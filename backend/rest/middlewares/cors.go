@@ -1,11 +1,10 @@
-package middleware
+package middlewares
 
 import (
 	"net/http"
 )
 
 func Cors(next http.Handler) http.Handler {
-	 
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
@@ -14,10 +13,8 @@ func Cors(next http.Handler) http.Handler {
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		w.Header().Set("Content-Type", "application/json")
 
-		
 		next.ServeHTTP(w, r)
 
 	})
-
 
 }
