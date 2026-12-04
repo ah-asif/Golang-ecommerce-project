@@ -1,16 +1,23 @@
 package product
 
 import (
-	"ecommerce/database"
+	"ecommerce/repo"
 	"ecommerce/util"
 	"encoding/json"
 	"fmt"
 	"net/http"
 )
 
+type ReqCreateProduct struct {
+	Title       string  `json:"title"`
+	Description string  `json:"description"`
+	Price       float64 `json:"price"`
+	ImgURL      string  `json:"img_url"`
+}
+
 func (h *Handler) CreateProduct(w http.ResponseWriter, r *http.Request) {
 
-	var newProduct database.Product
+	var newProduct ReqCreateProduct
 	decoder := json.NewDecoder(r.Body)
 	err := decoder.Decode(&newProduct)
 	if err != nil {
@@ -19,8 +26,22 @@ func (h *Handler) CreateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newProduct = database.StoreProduct(newProduct)
+	product, err := h.productRepo.Create(repo.Product{
+		Title:       newProduct.Title,
+		Description: newProduct.Description,
+		Price:       newProduct.Price,
+		ImgURL:      newProduct.ImgURL,
+	})
+	if err != nil {
+		util.SendError(w, http.StatusInternalServerError, "Error creating product")
+		return
+	}
 
-	util.SendData(w, newProduct, http.StatusCreated)
+	if product == nil {
+		util.SendError(w, http.StatusInternalServerError, "Error creating product")
+		return
+	}
+
+	util.SendData(w, http.StatusCreated, product)
 
 }

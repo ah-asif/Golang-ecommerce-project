@@ -1,7 +1,6 @@
 package product
 
 import (
-	"ecommerce/database"
 	"ecommerce/util"
 	"net/http"
 	"strconv"
@@ -16,12 +15,16 @@ func (h *Handler) GetProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	product := database.GetProductByID(pId)
+	product, err := h.productRepo.GetByID(pId)
+	if err != nil {
+		util.SendError(w, http.StatusInternalServerError, "Error fetching product")
+		return
+	}
 
 	if product == nil {
 		util.SendError(w, http.StatusNotFound, "Data Not Found!")
 		return
 	}
 
-	util.SendData(w, product, http.StatusOK)
+	util.SendData(w, http.StatusOK, product)
 }

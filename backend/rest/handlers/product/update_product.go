@@ -1,7 +1,7 @@
 package product
 
 import (
-	"ecommerce/database"
+	"ecommerce/repo"
 	"ecommerce/util"
 	"encoding/json"
 	"net/http"
@@ -17,7 +17,7 @@ func (h *Handler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var newProduct database.Product
+	var newProduct repo.Product
 	decoder := json.NewDecoder(r.Body)
 	err = decoder.Decode(&newProduct)
 	if err != nil {
@@ -25,13 +25,18 @@ func (h *Handler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newProduct.ID = pId
+	_, err = h.productRepo.Update(int(pId), repo.Product{
+		ID:          pId,
+		Title:       newProduct.Title,
+		Description: newProduct.Description,
+		Price:       newProduct.Price,
+		ImgURL:      newProduct.ImgURL,
+	})
 
-	success := database.UpdateProduct(pId, newProduct)
-	if !success {
-		util.SendError(w, http.StatusNotFound, "Product not found")
+	if err != nil {
+		util.SendError(w, http.StatusInternalServerError, "Error updating product")
 		return
 	}
 
-	util.SendData(w, "Product updated successfully", http.StatusCreated)
+	util.SendData(w, http.StatusCreated, "Product updated successfully")
 }
