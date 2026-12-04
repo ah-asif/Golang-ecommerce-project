@@ -1,13 +1,20 @@
 package product
 
-import "ecommerce/rest/middlewares"
+import (
+	"ecommerce/repo"
+	middleware "ecommerce/rest/middlewares"
+)
 
 type Handler struct {
-	middlewares *middlewares.Middlewares
+	middlewares *middleware.Middlewares
+	productRepo repo.ProductRepo
 }
 
-func NewHandler(middlewares *middlewares.Middlewares) *Handler {
+func NewHandler(middlewares *middleware.Middlewares,
+	productRepo repo.ProductRepo,
+) *Handler {
 	return &Handler{
 		middlewares: middlewares,
+		productRepo: productRepo,
 	}
 }

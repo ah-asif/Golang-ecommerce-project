@@ -1,7 +1,6 @@
 package product
 
 import (
-	"ecommerce/database"
 	"ecommerce/util"
 	"net/http"
 	"strconv"
@@ -16,11 +15,15 @@ func (h *Handler) DeleteProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	success := database.DeleteProduct(pId)
-	if !success {
+	product, err := h.productRepo.Delete(pId)
+	if err != nil {
+		util.SendError(w, http.StatusInternalServerError, "Error deleting product")
+		return
+	}
+	if product == nil {
 		util.SendError(w, http.StatusNotFound, "Product not found")
 		return
 	}
 
-	util.SendData(w, "Product deleted successfully", http.StatusOK)
+	util.SendData(w, http.StatusOK, "Product deleted successfully")
 }

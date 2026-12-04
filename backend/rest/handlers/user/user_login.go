@@ -1,8 +1,7 @@
 package user
 
 import (
-	"ecommerce/config"
-	"ecommerce/database"
+	"ecommerce/repo"
 	"ecommerce/util"
 	"encoding/json"
 	"net/http"
@@ -15,7 +14,7 @@ type LoginRequest struct {
 }
 
 func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
-	var loginUser database.User
+	var loginUser repo.User
 	var loginReq LoginRequest
 
 	decoder := json.NewDecoder(r.Body)
@@ -27,21 +26,7 @@ func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
 
 	defer r.Body.Close()
 
-	for _, user := range database.Users() {
-		if user.Username == loginReq.Username && user.Password == loginReq.Password {
-			loginUser = user
-			break
-		}
-	}
-
-	if loginUser.ID == 0 {
-		util.SendError(w, http.StatusUnauthorized, "Invalid username or password")
-		return
-	}
-
-	cnf := config.GetConfig()
-
-	jwtAccessToken, err := util.CreateJWT(cnf.JWTSecretKey, util.Payload{
+	jwtAccessToken, err := util.CreateJWT(h.cnf.JWTSecretKey, util.Payload{
 		Subject:  loginUser.ID,
 		Username: loginUser.Username,
 		Email:    loginUser.Email,
@@ -52,5 +37,5 @@ func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	util.SendData(w, jwtAccessToken, http.StatusOK)
+	util.SendData(w, http.StatusOK, jwtAccessToken)
 }

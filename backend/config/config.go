@@ -63,7 +63,7 @@ func loadConfig() {
 
 }
 
-func GetConfig() *Config {
+func GetConfig() *Config { // Singleton Design Pattern
 	if configurations == nil {
 		loadConfig()
 	}
