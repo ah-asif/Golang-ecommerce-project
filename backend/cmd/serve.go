@@ -2,18 +2,25 @@ package cmd
 
 import (
 	"ecommerce/config"
+	"ecommerce/infra/db"
 	"ecommerce/repo"
 	"ecommerce/rest"
 	"ecommerce/rest/handlers/product"
 	"ecommerce/rest/handlers/review"
 	"ecommerce/rest/handlers/user"
 	"ecommerce/rest/middlewares"
+	"log"
 )
 
 func Serve() {
 	cnf := config.GetConfig() // Load configuration
 
-	userRepo := repo.NewUserRepository()       // Initialize user repository
+	dbConn, err := db.NewDBConnection() // Establish database connection
+	if err != nil {
+		log.Fatalf("Failed to establish database connection: %v", err)
+	}
+
+	userRepo := repo.NewUserRepository(dbConn) // Initialize user repository
 	productRepo := repo.NewProductRepository() // Initialize product repository
 	//reviewRepo := review.NewHandler() // Initialize review repository
 
