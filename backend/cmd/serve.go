@@ -20,8 +20,8 @@ func Serve() {
 		log.Fatalf("Failed to establish database connection: %v", err)
 	}
 
-	userRepo := repo.NewUserRepository(dbConn) // Initialize user repository
-	productRepo := repo.NewProductRepository() // Initialize product repository
+	userRepo := repo.NewUserRepository(dbConn)       // Initialize user repository
+	productRepo := repo.NewProductRepository(dbConn) // Initialize product repository
 	//reviewRepo := review.NewHandler() // Initialize review repository
 
 	middlewares := middlewares.NewMiddlewares(cnf) // Initialize middlewares with the loaded configuration
