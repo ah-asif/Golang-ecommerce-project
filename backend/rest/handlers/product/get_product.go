@@ -1,7 +1,10 @@
 package product
 
 import (
+	"database/sql"
 	"ecommerce/util"
+	"errors"
+	"log"
 	"net/http"
 	"strconv"
 )
@@ -16,7 +19,12 @@ func (h *Handler) GetProduct(w http.ResponseWriter, r *http.Request) {
 	}
 
 	product, err := h.productRepo.GetByID(pId)
+	if errors.Is(err, sql.ErrNoRows) {
+		util.SendError(w, http.StatusNotFound, "Product not found")
+		return
+	}
 	if err != nil {
+		log.Println("Error fetching product:", err)
 		util.SendError(w, http.StatusInternalServerError, "Error fetching product")
 		return
 	}
