@@ -15,7 +15,7 @@ import (
 func Serve() {
 	cnf := config.GetConfig() // Load configuration
 
-	dbConn, err := db.NewDBConnection() // Establish database connection
+	dbConn, err := db.NewDBConnection(cnf.DB) // Establish database connection
 	if err != nil {
 		log.Fatalf("Failed to establish database connection: %v", err)
 	}
