@@ -10,6 +10,7 @@ import (
 	"ecommerce/rest/handlers/user"
 	"ecommerce/rest/middlewares"
 	"log"
+	"os"
 )
 
 func Serve() {
@@ -18,6 +19,13 @@ func Serve() {
 	dbConn, err := db.NewDBConnection(cnf.DB) // Establish database connection
 	if err != nil {
 		log.Fatalf("Failed to establish database connection: %v", err)
+		os.Exit(1)
+	}
+
+	err = db.MigrateDB(dbConn, "./migrations")
+	if err != nil {
+		log.Fatalf("Failed to migrate database: %v", err)
+		os.Exit(1)
 	}
 
 	userRepo := repo.NewUserRepository(dbConn)       // Initialize user repository

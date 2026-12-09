@@ -1,7 +1,6 @@
 package user
 
 import (
-	"ecommerce/repo"
 	"ecommerce/util"
 	"encoding/json"
 	"net/http"
@@ -14,7 +13,7 @@ type LoginRequest struct {
 }
 
 func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
-	var loginUser repo.User
+
 	var loginReq LoginRequest
 
 	decoder := json.NewDecoder(r.Body)
@@ -26,10 +25,21 @@ func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
 
 	defer r.Body.Close()
 
+	user, err := h.userRepo.Find(loginReq.Email, loginReq.Password)
+	if err != nil {
+		util.SendError(w, http.StatusUnauthorized, "Invalid credentials")
+		return
+	}
+
+	if user == nil {
+		util.SendError(w, http.StatusUnauthorized, "Invalid credentials")
+		return
+	}
+
 	jwtAccessToken, err := util.CreateJWT(h.cnf.JWTSecretKey, util.Payload{
-		Subject:  loginUser.ID,
-		Username: loginUser.Username,
-		Email:    loginUser.Email,
+		Subject:  user.ID,
+		Username: user.Username,
+		Email:    user.Email,
 	})
 
 	if err != nil {
