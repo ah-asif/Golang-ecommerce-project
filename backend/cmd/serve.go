@@ -3,12 +3,14 @@ package cmd
 import (
 	"ecommerce/config"
 	"ecommerce/infra/db"
+	"ecommerce/product"
 	"ecommerce/repo"
 	"ecommerce/rest"
-	"ecommerce/rest/handlers/product"
-	"ecommerce/rest/handlers/review"
-	"ecommerce/rest/handlers/user"
+	productHandler "ecommerce/rest/handlers/product"
+	reviewHandler "ecommerce/rest/handlers/review"
+	userHandler "ecommerce/rest/handlers/user"
 	"ecommerce/rest/middlewares"
+	"ecommerce/user"
 	"log"
 	"os"
 )
@@ -28,17 +30,21 @@ func Serve() {
 		os.Exit(1)
 	}
 
-	userRepo := repo.NewUserRepository(dbConn)       // Initialize user repository
-	productRepo := repo.NewProductRepository(dbConn) // Initialize product repository
-	//reviewRepo := review.NewHandler() // Initialize review repository
+	// Initialize repositories
+	userRepo := repo.NewUserRepository(dbConn)
+	productRepo := repo.NewProductRepository(dbConn)
+	//reviewRepo := review.NewHandler()
+
+	//Initialize domain services
+	userService := user.NewService(userRepo)
+	productService := product.NewService(productRepo)
 
 	middlewares := middlewares.NewMiddlewares(cnf) // Initialize middlewares with the loaded configuration
 
-	userHandler := user.NewHandler(cnf, userRepo)                  // Initialize user handler
-	productHandler := product.NewHandler(middlewares, productRepo) // Initialize product handler
-
-	// Initialize other handlers as needed
-	reviewHandler := review.NewHandler(middlewares) // Initialize review handler
+	// Initialize handlers with the loaded configuration and repositories
+	userHandler := userHandler.NewHandler(cnf, userService)
+	productHandler := productHandler.NewHandler(middlewares, productService)
+	reviewHandler := reviewHandler.NewHandler(middlewares)
 
 	// Create a new server instance
 	server := rest.NewServer(cnf,

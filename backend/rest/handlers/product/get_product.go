@@ -18,7 +18,7 @@ func (h *Handler) GetProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	product, err := h.productRepo.GetByID(pId)
+	product, err := h.svc.GetByID(pId)
 	if errors.Is(err, sql.ErrNoRows) {
 		util.SendError(w, http.StatusNotFound, "Product not found")
 		return

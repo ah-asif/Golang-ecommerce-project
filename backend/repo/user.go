@@ -2,25 +2,15 @@ package repo
 
 import (
 	"database/sql"
+	"ecommerce/domain"
+	"ecommerce/user"
 	"fmt"
 
 	"github.com/jmoiron/sqlx"
 )
 
-type User struct {
-	ID       int    `json:"id" db:"id"`
-	Username string `json:"username" db:"username"`
-	Email    string `json:"email" db:"email"`
-	Password string `json:"password" db:"password"`
-	IsAdmin  bool   `json:"is_admin" db:"is_admin"`
-}
-
 type UserRepo interface {
-	Create(user User) (*User, error)
-	Find(email, password string) (*User, error)
-	//GetByID(userID int) (*User, error)
-	//Update(userID int, updatedUser User) (*User, error)
-	//Delete(id int) (*User, error)
+	user.UserRepo
 }
 
 type userRepo struct {
@@ -33,7 +23,7 @@ func NewUserRepository(db *sqlx.DB) *userRepo {
 	}
 }
 
-func (u *userRepo) Create(user User) (*User, error) {
+func (u *userRepo) Create(user domain.User) (*domain.User, error) {
 	query := `
 	  INSERT INTO users (
 	   username,
@@ -70,8 +60,8 @@ func (u *userRepo) Create(user User) (*User, error) {
 	return &user, nil
 }
 
-func (u *userRepo) Find(email, password string) (*User, error) {
-	var user User
+func (u *userRepo) Find(email, password string) (*domain.User, error) {
+	var user domain.User
 
 	query := `
 		SELECT id,

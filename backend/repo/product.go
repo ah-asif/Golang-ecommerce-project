@@ -1,24 +1,14 @@
 package repo
 
 import (
+	"ecommerce/domain"
+	"ecommerce/product"
+
 	"github.com/jmoiron/sqlx"
 )
 
-type Product struct {
-	ID          int     `json:"id" db:"id"`
-	Title       string  `json:"title" db:"title"`
-	Price       float64 `json:"price" db:"price"`
-	Description string  `json:"description" db:"description"`
-	ImgURL      string  `json:"img_url" db:"image_url"`
-}
-
-// Product repository pattern interface
 type ProductRepo interface {
-	Create(product Product) (*Product, error)
-	GetAll() ([]*Product, error)
-	GetByID(id int) (*Product, error)
-	Update(id int, updatedProduct Product) (*Product, error)
-	Delete(id int) (*Product, error)
+	product.ProductRepo
 }
 
 type productRepo struct {
@@ -34,7 +24,7 @@ func NewProductRepository(db *sqlx.DB) ProductRepo {
 
 }
 
-func (p *productRepo) Create(product Product) (*Product, error) {
+func (p *productRepo) Create(product domain.Product) (*domain.Product, error) {
 	query := `
 		INSERT INTO products (title, price, description, image_url)
 		VALUES ($1, $2, $3, $4)
@@ -57,9 +47,9 @@ func (p *productRepo) Create(product Product) (*Product, error) {
 
 }
 
-func (p *productRepo) GetAll() ([]*Product, error) {
+func (p *productRepo) GetAll() ([]*domain.Product, error) {
 
-	var productList []*Product
+	var productList []*domain.Product
 
 	query := `
 		SELECT id, title, price, description, image_url
@@ -72,9 +62,9 @@ func (p *productRepo) GetAll() ([]*Product, error) {
 	return productList, nil
 }
 
-func (p *productRepo) GetByID(id int) (*Product, error) {
+func (p *productRepo) GetByID(id int) (*domain.Product, error) {
 
-	var product Product
+	var product domain.Product
 
 	query := `
 		SELECT id, title, price, description, image_url
@@ -90,7 +80,7 @@ func (p *productRepo) GetByID(id int) (*Product, error) {
 	return &product, nil
 }
 
-func (p *productRepo) Update(id int, updatedProduct Product) (*Product, error) {
+func (p *productRepo) Update(id int, updatedProduct domain.Product) (*domain.Product, error) {
 	query := `
 		UPDATE products
 		SET title = $1, price = $2, description = $3, image_url = $4
@@ -113,7 +103,7 @@ func (p *productRepo) Update(id int, updatedProduct Product) (*Product, error) {
 	return &updatedProduct, nil
 }
 
-func (p *productRepo) Delete(id int) (*Product, error) {
+func (p *productRepo) Delete(id int) (*domain.Product, error) {
 
 	query := `
 		DELETE FROM products
@@ -121,7 +111,7 @@ func (p *productRepo) Delete(id int) (*Product, error) {
 		RETURNING id, title, price, description, image_url
 	`
 
-	var product Product
+	var product domain.Product
 	_, err := p.db.Exec(query, id)
 	if err != nil {
 		return nil, err

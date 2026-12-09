@@ -25,7 +25,7 @@ func (h *Handler) LoginUser(w http.ResponseWriter, r *http.Request) {
 
 	defer r.Body.Close()
 
-	user, err := h.userRepo.Find(loginReq.Email, loginReq.Password)
+	user, err := h.svc.Find(loginReq.Email, loginReq.Password)
 	if err != nil {
 		util.SendError(w, http.StatusUnauthorized, "Invalid credentials")
 		return

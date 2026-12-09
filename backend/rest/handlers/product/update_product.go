@@ -1,7 +1,7 @@
 package product
 
 import (
-	"ecommerce/repo"
+	"ecommerce/domain"
 	"ecommerce/util"
 	"encoding/json"
 	"net/http"
@@ -17,7 +17,7 @@ func (h *Handler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var newProduct repo.Product
+	var newProduct domain.Product
 	decoder := json.NewDecoder(r.Body)
 	err = decoder.Decode(&newProduct)
 	if err != nil {
@@ -25,7 +25,7 @@ func (h *Handler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = h.productRepo.Update(int(pId), repo.Product{
+	_, err = h.svc.Update(domain.Product{
 		ID:          pId,
 		Title:       newProduct.Title,
 		Description: newProduct.Description,

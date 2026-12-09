@@ -16,7 +16,7 @@ func (h *Handler) DeleteProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	product, err := h.productRepo.Delete(pId)
+	product, err := h.svc.Delete(pId)
 	if err != nil {
 		log.Println("Error deleting product:", err)
 		util.SendError(w, http.StatusInternalServerError, "Error deleting product")

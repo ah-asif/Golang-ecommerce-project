@@ -7,7 +7,7 @@ import (
 
 func (h *Handler) GetProducts(w http.ResponseWriter, r *http.Request) {
 
-	products, err := h.productRepo.GetAll()
+	products, err := h.svc.GetAll()
 	if err != nil {
 		util.SendError(w, http.StatusInternalServerError, "Error fetching products")
 		return

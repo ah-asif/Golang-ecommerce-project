@@ -1,7 +1,7 @@
 package user
 
 import (
-	"ecommerce/repo"
+	"ecommerce/domain"
 	"ecommerce/util"
 	"encoding/json"
 	"net/http"
@@ -23,7 +23,7 @@ func (h *Handler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 
-	createdUser, err := h.userRepo.Create(repo.User{
+	createdUser, err := h.svc.Create(domain.User{
 		Username: newUser.Username,
 		Email:    newUser.Email,
 		Password: newUser.Password,
